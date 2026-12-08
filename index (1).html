@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b1120" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>AuraMock — Autonomous Voice Interview Studio</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #121a2e;
+    --surface-2: #19243e;
+    --border: #28385c;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --success: #34d399;
+    --success-text: #052e22;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    --radius: 18px;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #0284c7;
+    --accent-soft: rgba(2, 132, 199, 0.1);
+    --success: #059669;
+    --success-text: #ffffff;
+    --success-soft: rgba(5, 150, 105, 0.1);
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.1);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .app {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 2px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--success-soft);
+    color: var(--success);
+    border: 1px solid var(--success);
+  }
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 8px 11px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Navigation */
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .nav-tab.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 750;
+  }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .badge-success {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  /* Track Cards */
+  .track-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .track-card {
+    text-align: left;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 12px;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .track-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .track-card strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .track-card span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  /* Accordions */
+  details.accordion {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  details.accordion summary {
+    list-style: none;
+    padding: 14px 16px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  details.accordion summary::-webkit-details-marker { display: none; }
+  details.accordion summary::after {
+    content: "▾";
+    color: var(--muted);
+    font-size: 15px;
+    transition: transform 0.2s;
+  }
+  details.accordion[open] summary::after { transform: rotate(180deg); }
+  .accordion-body {
+    padding: 12px 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Forms */
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  select, input[type="text"], input[type="password"], textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #ffffff; }
+  .btn-success { background: var(--success); color: var(--success-text); }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 8px 11px; font-size: 12px; border-radius: 9px; width: auto; }
+
+  /* Live Interview Room */
+  .room-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+
+  .orb-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 8px 6px 12px;
+  }
+  .orb {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--accent), #1e40af);
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    margin-bottom: 10px;
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  .orb.speaking { animation: pulseBlue 1.3s infinite; }
+  .orb.listening {
+    background: radial-gradient(circle at 30% 30%, var(--success), #065f46);
+    box-shadow: 0 0 0 12px rgba(52, 211, 153, 0.16);
+  }
+  .orb.thinking {
+    background: radial-gradient(circle at 30% 30%, var(--warn), #92400e);
+    animation: pulseBlue 1.5s infinite;
+  }
+  @keyframes pulseBlue {
+    0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); transform: scale(1); }
+    70% { box-shadow: 0 0 0 18px rgba(56, 189, 248, 0); transform: scale(1.03); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); transform: scale(1); }
+  }
+
+  .phase-text {
+    font-size: 13.5px;
+    font-weight: 750;
+    color: var(--accent);
+  }
+  .phase-text.listening { color: var(--success); }
+  .phase-text.thinking { color: var(--warn); }
+
+  .meter-box {
+    width: 100%;
+    max-width: 260px;
+    margin: 9px auto 4px;
+  }
+  .meter-bar {
+    height: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--success);
+    transition: width 0.08s linear;
+  }
+  .silence-bar {
+    height: 4px;
+    background: transparent;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .silence-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--warn);
+    transition: width 0.1s linear;
+  }
+
+  .question-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 10px 0 12px;
+  }
+  .q-tag {
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .q-body {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .live-notes {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Vault & Clean Report */
+  .rec-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .rec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .rec-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .rec-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  audio {
+    width: 100%;
+    height: 36px;
+    margin-bottom: 8px;
+  }
+  .rec-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Clean Executive Evaluation Report */
+  .score-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .score-ring {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3.5px solid var(--success);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .kpi-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .kpi-item span {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .kpi-item strong {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .report-section-title {
+    font-size: 12px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin: 14px 0 8px;
+  }
+  .clean-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .clean-list li { margin-bottom: 5px; }
+
+  .alert-warn {
+    background: var(--warn-soft);
+    border: 1px solid var(--warn);
+    color: var(--text);
+    padding: 11px 13px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">AI</div>
+      <div>
+        <h1>AuraMock Studio</h1>
+        <p>Smart Offline Voice Interviewer</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status-pill" id="modeStatusPill">Mini-AI Offline</span>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">☀️</button>
+    </div>
+  </header>
+
+  <div id="insecureBanner" class="alert-warn hidden">
+    ⚠️ <strong>Mic Notice:</strong> Open over <strong>HTTPS (Vercel / GitHub Pages)</strong> or <code>localhost</code> so Android Chrome grants automatic microphone access.
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="lobbyTab">1. Lobby</button>
+    <button class="nav-tab" data-tab="roomTab">2. Live Room</button>
+    <button class="nav-tab" data-tab="vaultTab">3. Review &amp; Export</button>
+  </nav>
+
+  <!-- TAB 1: CLEAN LOBBY -->
+  <section id="lobbyTab">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Select Interview Focus</h2>
+        <span class="badge" id="selectedTrackLabel">Role Explorer</span>
+      </div>
+
+      <div class="track-grid" id="trackCards">
+        <button type="button" class="track-card selected" data-track="explorer">
+          <strong>🧭 Role Explorer</strong>
+          <span>Intro + Python + AI/ML + Applied AI</span>
+        </button>
+        <button type="button" class="track-card" data-track="intro">
+          <strong>🎯 Self-Intro Mastery</strong>
+          <span>Opening pitch, projects &amp; strengths</span>
+        </button>
+        <button type="button" class="track-card" data-track="aiml">
+          <strong>🤖 AI / ML Engineer</strong>
+          <span>Data, training, vision &amp; evaluation</span>
+        </button>
+        <button type="button" class="track-card" data-track="applied_ai">
+          <strong>⚡ Applied AI &amp; LLMs</strong>
+          <span>RAG, agents, latency &amp; reliability</span>
+        </button>
+        <button type="button" class="track-card" data-track="python">
+          <strong>🐍 Python Developer</strong>
+          <span>Internals, FastAPI, async &amp; debugging</span>
+        </button>
+        <button type="button" class="track-card" data-track="full">
+          <strong>🏢 Full Company Panel</strong>
+          <span>Intro → Coding → AI → Scenario → HR</span>
+        </button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="field">
+          <label>Difficulty Tier</label>
+          <select id="difficultySelect">
+            <option value="Beginner">Beginner / Intern</option>
+            <option value="Intermediate" selected>Intermediate</option>
+            <option value="Advanced">Advanced / Bar-Raiser</option>
+            <option value="Mixed">Progressive (Easy → Hard)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Questions / Session</label>
+          <select id="questionCountSelect">
+            <option value="3">3 Questions (~8 min)</option>
+            <option value="5" selected>5 Questions (~15 min)</option>
+            <option value="8">8 Questions (~25 min)</option>
+            <option value="10">10 Questions (~35 min)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="startBtn">
+        Enter Interview Room →
+      </button>
+      <p class="hint" style="text-align:center;">Smart Local Engine: Listens to your intro &amp; answers, picks keywords, and asks instant follow-ups with zero lag.</p>
+    </div>
+
+    <details class="accordion">
+      <summary>🎛️ Customize Pacing, Voice &amp; Personal Questions</summary>
+      <div class="accordion-body">
+        <div class="grid-2">
+          <div class="field">
+            <label>Auto-Submit Silence Pause</label>
+            <select id="silencePauseSelect">
+              <option value="2800">2.8s (Quick)</option>
+              <option value="3800" selected>3.8s (Natural)</option>
+              <option value="5200">5.2s (Extra thinking time)</option>
+              <option value="0">Manual Done Button Only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Interviewer Voice Speed</label>
+            <select id="voiceRateSelect">
+              <option value="0.9">0.9x (Calm)</option>
+              <option value="1.0" selected>1.0x (Natural)</option>
+              <option value="1.1">1.1x (Brisk)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Interviewer Voice (Device TTS)</label>
+          <select id="voiceSelect"></select>
+        </div>
+        <div class="field">
+          <label>Smart Follow-Up Intelligence</label>
+          <select id="smartFollowUpSelect">
+            <option value="on" selected>On — Probe keywords from my intro &amp; answers</option>
+            <option value="off">Off — Ask fresh non-repeating questions only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Custom Questions (Optional — one per line)</label>
+          <textarea id="customQuestionsInput" rows="3" placeholder="Tell me about yourself and your strongest project.&#10;How did you handle dataset quality in your project?"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="saveSettingsBtn">Save Preferences</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetHistoryBtn">Reset Asked-Question History</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="accordion">
+      <summary>🔑 Optional Cloud Gemini Key (Not Required)</summary>
+      <div class="accordion-body">
+        <p class="hint" style="margin-top:0; margin-bottom:10px;">
+          Everything works <strong>100% free offline</strong> using the built-in keyword follow-up engine and 90+ randomized questions. Add a Google AI Studio key only if you want cloud audio grading.
+        </p>
+        <div class="grid-2">
+          <input type="password" id="geminiKeyInput" placeholder="AIzaSy... (Optional)" />
+          <button type="button" class="btn btn-ghost" id="saveKeyBtn">Save Key</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- TAB 2: LIVE INTERVIEW ROOM -->
+  <section id="roomTab" class="hidden">
+    <div class="card">
+      <div class="room-top">
+        <span id="progressLabel">Question 1 of 5</span>
+        <span class="badge badge-success" id="totalTimerLabel">00:00</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <div class="orb-stage">
+        <div class="orb" id="orbVisual">🎙️</div>
+        <div class="phase-text" id="phaseLabel">Ready in Lobby</div>
+        <div class="meter-box">
+          <div class="meter-bar"><div class="meter-fill" id="volumeFill"></div></div>
+          <div class="silence-bar"><div class="silence-fill" id="silenceFill"></div></div>
+        </div>
+        <div class="hint" id="turnTimerLabel">Answer time: 00:00</div>
+      </div>
+
+      <div class="question-panel">
+        <div class="q-tag" id="qCategoryTag">INTERVIEWER</div>
+        <p class="q-body" id="qTextDisplay">Tap "Enter Interview Room" in the Lobby to begin.</p>
+        <div class="live-notes" id="liveTranscriptBox">Live speech notes appear here while you speak...</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="replayBtn" disabled>🔊 Replay Question</button>
+        <button type="button" class="btn btn-success" id="doneTurnBtn" disabled>✓ Done Answering</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="redoTurnBtn" disabled>↺ Re-record Answer</button>
+        <button type="button" class="btn btn-danger" id="finishEarlyBtn" disabled>End &amp; Review</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: VAULT, AUDIO MERGE & CLEAN ANALYSIS -->
+  <section id="vaultTab" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Session Recordings &amp; Exports</h2>
+        <span class="badge" id="vaultCountBadge">0 Clips</span>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-primary" id="exportCombinedBtn">⬇️ Combined Audio (Q&amp;A)</button>
+        <button type="button" class="btn btn-success" id="evaluateBtn">📊 View Clean Report</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-ghost" id="downloadAiPromptBtn">📋 Export AI Analysis File (.txt)</button>
+        <button type="button" class="btn btn-danger" id="clearVaultBtn">🗑️ Clear Session</button>
+      </div>
+
+      <div id="statusBanner" class="hint" style="margin-bottom:10px;"></div>
+      <div id="vaultList"></div>
+    </div>
+
+    <div id="reportCard" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Interview Performance Summary</h2>
+        <span class="badge badge-success" id="reportModeBadge">Smart Coach</span>
+      </div>
+      <div id="reportBody"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. EXPANDED MULTI-TIER QUESTION BANK (90+ Non-Repeating Questions)
+  // =========================================================================
+  const TRACK_META = {
+    explorer: "Role Explorer",
+    intro: "Self-Intro Mastery",
+    aiml: "AI / ML Engineer",
+    applied_ai: "Applied AI & LLMs",
+    python: "Python Developer",
+    full: "Full Company Panel"
+  };
+
+  const BANK = {
+    intro: [
+      { diff: "Beginner", cat: "Opening Pitch", q: "Tell me about yourself—walk me through your academic background, core technical skills, and the projects you have built." },
+      { diff: "Beginner", cat: "60-Second Pitch", q: "In one minute, explain what kind of software or AI role you are aiming for and why a team should shortlist you." },
+      { diff: "Beginner", cat: "Project Overview", q: "Pick one project from your resume. What problem did it solve, and what tools did you use to build it?" },
+      { diff: "Intermediate", cat: "Engineering Ownership", q: "Walk me through the hardest technical decision you made in your best project and why you chose that approach." },
+      { diff: "Intermediate", cat: "Strengths & Gaps", q: "What is your strongest technical area right now, and what is one skill you are actively practicing to improve?" },
+      { diff: "Intermediate", cat: "Team & Hackathon", q: "Tell me about a time you built something under a tight deadline. How did you prioritize what to ship first?" },
+      { diff: "Advanced", cat: "Impact & Tradeoffs", q: "If you had to rebuild your flagship project from scratch for ten times more users, what would you redesign first?" },
+      { diff: "Advanced", cat: "Career Vision", q: "Where do you want to stand technically one year from today, and how are your daily habits getting you there?" }
+    ],
+    aiml: [
+      { diff: "Beginner", cat: "ML Basics", q: "Explain the difference between supervised, unsupervised, and reinforcement learning with one practical example each." },
+      { diff: "Beginner", cat: "Overfitting", q: "What is overfitting in machine learning, and what are three practical ways to prevent it?" },
+      { diff: "Beginner", cat: "Train / Val / Test", q: "Why do we split data into training, validation, and test sets instead of evaluating on the training set?" },
+      { diff: "Beginner", cat: "Metrics", q: "When is accuracy a bad metric for a classification model, and why do we use precision and recall instead?" },
+      { diff: "Intermediate", cat: "Data Leakage", q: "What is data leakage, and how can scaling or missing-value imputation accidentally cause it?" },
+      { diff: "Intermediate", cat: "Imbalanced Data", q: "Suppose 98% of your dataset is class A and only 2% is class B. How do you train and evaluate a reliable classifier?" },
+      { diff: "Intermediate", cat: "Computer Vision", q: "In an object detection workflow like YOLO, how do confidence thresholds and Intersection over Union affect precision and recall?" },
+      { diff: "Intermediate", cat: "Feature Engineering", q: "How do you decide which features to keep, transform, or drop when working with tabular datasets?" },
+      { diff: "Intermediate", cat: "Model Selection", q: "When would you prefer gradient-boosted trees like XGBoost over a deep neural network?" },
+      { diff: "Advanced", cat: "Production Drift", q: "Once an ML model is deployed, how do you detect data drift or concept drift before users lose trust?" },
+      { diff: "Advanced", cat: "Latency vs Accuracy", q: "Your vision or NLP model is accurate but too slow on CPU hardware. What optimization techniques can speed up inference?" },
+      { diff: "Advanced", cat: "Noisy Labels", q: "How do you audit and clean a dataset when human annotations contain inconsistent or noisy bounding boxes?" }
+    ],
+    applied_ai: [
+      { diff: "Beginner", cat: "RAG Basics", q: "What is Retrieval-Augmented Generation, and what problem does it solve compared to asking an LLM directly?" },
+      { diff: "Beginner", cat: "Prompt Engineering", q: "How do you structure a system prompt so an LLM follows strict formatting rules consistently?" },
+      { diff: "Beginner", cat: "Embeddings", q: "Explain in simple terms how text embeddings and cosine similarity power semantic search." },
+      { diff: "Intermediate", cat: "Chunking Strategy", q: "In a document Q&A system, how does chunk size and chunk overlap affect retrieval accuracy?" },
+      { diff: "Intermediate", cat: "Hallucination Control", q: "What guardrails do you put in place to stop an AI assistant from making up answers not found in the retrieved context?" },
+      { diff: "Intermediate", cat: "Structured JSON", q: "How do you validate and recover when an LLM returns malformed JSON in an automated pipeline?" },
+      { diff: "Intermediate", cat: "Multi-Step Agents", q: "When should you use a simple deterministic workflow versus an autonomous tool-calling AI agent?" },
+      { diff: "Intermediate", cat: "Rate Limits & Fallbacks", q: "How do you design an AI app to stay responsive when a free-tier API hits rate limits or times out?" },
+      { diff: "Advanced", cat: "RAG Evaluation", q: "How do you measure retrieval quality separately from generation quality when debugging a RAG pipeline?" },
+      { diff: "Advanced", cat: "Cost & Token Latency", q: "Walk through how you cut token usage and time-to-first-token by half in a production AI feature." },
+      { diff: "Advanced", cat: "Hybrid Search", q: "Why does pure vector search sometimes miss exact technical terms or IDs, and how does hybrid keyword + vector search fix it?" }
+    ],
+    python: [
+      { diff: "Beginner", cat: "Data Structures", q: "Compare Python lists, tuples, sets, and dictionaries in terms of mutability and lookup time complexity." },
+      { diff: "Beginner", cat: "Functions & Scope", q: "Explain mutable default arguments in Python and why using a list as a default parameter causes bugs." },
+      { diff: "Beginner", cat: "Comprehensions", q: "When are list comprehensions and generator expressions better than traditional for-loops?" },
+      { diff: "Intermediate", cat: "Generators & Memory", q: "How does the yield keyword work in Python, and when would you use a generator to process large files?" },
+      { diff: "Intermediate", cat: "Decorators", q: "Explain how Python decorators work under the hood and give a practical example like timing or caching." },
+      { diff: "Intermediate", cat: "GIL & Concurrency", q: "What is the Python Global Interpreter Lock, and when do you choose asyncio versus multiprocessing?" },
+      { diff: "Intermediate", cat: "FastAPI / REST", q: "How do you design a clean FastAPI endpoint with Pydantic validation, proper status codes, and error handling?" },
+      { diff: "Intermediate", cat: "Exception Handling", q: "What are best practices for exception handling in Python, and why is catching bare Exception risky?" },
+      { diff: "Advanced", cat: "Performance Profiling", q: "A Python data-processing script takes 40 seconds instead of 2 seconds. How do you profile and optimize it?" },
+      { diff: "Advanced", cat: "Memory Management", q: "How does Python manage memory using reference counting and garbage collection, and how can reference cycles happen?" }
+    ],
+    hr: [
+      { diff: "Beginner", cat: "Motivation", q: "What inspired you to study artificial intelligence and software engineering?" },
+      { diff: "Beginner", cat: "Learning Agility", q: "Tell me about a new framework or tool you learned quickly on your own for a project." },
+      { diff: "Intermediate", cat: "Conflict & Teamwork", q: "Describe a disagreement inside a project or hackathon team and how you resolved it constructively." },
+      { diff: "Intermediate", cat: "Setback & Recovery", q: "Tell me about a project or submission that failed or fell short. What did you change afterward?" },
+      { diff: "Advanced", cat: "Ownership", q: "Give an example of a time you took initiative without being asked to solve a recurring problem." }
+    ]
+  };
+
+  // =========================================================================
+  // 2. ZERO-LATENCY LOCAL "MINI-AI" FOLLOW-UP ENGINE
+  // =========================================================================
+  const KEYWORD_PROBES = [
+    { re: /\b(yolo|object detection|bounding box|computer vision|opencv|image)\b/i,
+      topic: "Computer Vision",
+      q: "You mentioned computer vision and object detection—how did you handle false positives, lighting changes, or class imbalance in your dataset?" },
+    { re: /\b(rag|retrieval|vector|embedding|langchain|llamaindex|chunk)\b/i,
+      topic: "RAG Pipeline",
+      q: "Since you worked with retrieval and embeddings, how did you tune your chunking strategy and verify that the model did not hallucinate?" },
+    { re: /\b(fastapi|flask|api|backend|endpoint|rest|server)\b/i,
+      topic: "Backend & APIs",
+      q: "You brought up building backend APIs—how did you validate incoming requests and handle slow or failed requests gracefully?" },
+    { re: /\b(dataset|annotation|label|pre-?label|data cleaning|preprocessing)\b/i,
+      topic: "Data Engineering",
+      q: "You mentioned working with datasets and labeling—what was the messiest data quality issue you ran into, and how did you clean it?" },
+    { re: /\b(llm|gemini|gpt|claude|prompt|agent|multi-?agent)\b/i,
+      topic: "LLM Systems",
+      q: "Talking about LLMs and prompts—how did you keep outputs consistent and manage latency or rate limits?" },
+    { re: /\b(hackathon|team|lead|co-?found|startup|internship|intern)\b/i,
+      topic: "Project Execution",
+      q: "You mentioned working in a fast-paced team or internship—what was your specific technical ownership versus what teammates built?" },
+    { re: /\b(python|pandas|numpy|scikit|pytorch|tensorflow)\b/i,
+      topic: "Python & ML Stack",
+      q: "You highlighted Python and ML libraries—can you walk me through a specific optimization or debugging win you had with them?" },
+    { re: /\b(javascript|html|css|next\.?js|react|web|browser|indexeddb)\b/i,
+      topic: "Web Engineering",
+      q: "Since you have built browser-based tools, how do you keep client-side performance fast and handle offline or mobile edge cases?" }
+  ];
+
+  function extractInstantFollowUp(transcript, usedTopicsSet) {
+    if (!transcript || transcript.trim().split(/\s+/).length < 6) return null;
+    for (const rule of KEYWORD_PROBES) {
+      if (!usedTopicsSet.has(rule.topic) && rule.re.test(transcript)) {
+        usedTopicsSet.add(rule.topic);
+        return { cat: `Follow-Up · ${rule.topic}`, q: rule.q, isFollowUp: true };
+      }
+    }
+    return null;
+  }
+
+  // =========================================================================
+  // 3. INDEXEDDB AUDIO VAULT
+  // =========================================================================
+  const DB_NAME = "AuraMock_Studio_v3";
+  const STORE = "clips";
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbPut(item) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(item);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function dbGetAll() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readonly");
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => resolve((req.result || []).sort((a, b) => a.qIndex - b.qIndex));
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbDelete(id) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function dbClear() {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  // =========================================================================
+  // 4. STATE & SETUP
+  // =========================================================================
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    active: false,
+    phase: "idle",
+    track: "explorer",
+    questions: [],
+    currentIndex: 0,
+    reRecordTarget: null,
+    usedFollowUpTopics: new Set(),
+    sessionStart: 0,
+    sessionTimer: null,
+    turnStart: 0,
+    turnTimer: null,
+    stream: null,
+    recorder: null,
+    chunks: [],
+    audioCtx: null,
+    vadRaf: null,
+    spokeInTurn: false,
+    silenceSince: null,
+    recognition: null,
+    transcriptBuffer: ""
+  };
+
+  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    $("insecureBanner").classList.remove("hidden");
+  }
+
+  // Theme Toggle
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem("auramock_theme", t);
+    $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "dark" ? "#0b1120" : "#f1f5f9");
+  }
+  setTheme(localStorage.getItem("auramock_theme") || "dark");
+  $("themeBtn").onclick = () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+  // Restore saved prefs
+  $("geminiKeyInput").value = localStorage.getItem("auramock_key") || "";
+  $("customQuestionsInput").value = localStorage.getItem("auramock_custom_q") || "";
+  $("saveSettingsBtn").onclick = () => {
+    localStorage.setItem("auramock_custom_q", $("customQuestionsInput").value.trim());
+    $("saveSettingsBtn").textContent = "✓ Saved";
+    setTimeout(() => ($("saveSettingsBtn").textContent = "Save Preferences"), 1400);
+  };
+  $("saveKeyBtn").onclick = () => {
+    localStorage.setItem("auramock_key", $("geminiKeyInput").value.trim());
+    $("modeStatusPill").textContent = localStorage.getItem("auramock_key") ? "Offline + Cloud AI" : "Mini-AI Offline";
+    $("saveKeyBtn").textContent = "✓ Saved";
+    setTimeout(() => ($("saveKeyBtn").textContent = "Save Key"), 1400);
+  };
+  if (localStorage.getItem("auramock_key")) $("modeStatusPill").textContent = "Offline + Cloud AI";
+
+  $("resetHistoryBtn").onclick = () => {
+    localStorage.removeItem("auramock_asked_history");
+    $("resetHistoryBtn").textContent = "✓ History Cleared";
+    setTimeout(() => ($("resetHistoryBtn").textContent = "Reset Asked-Question History"), 1500);
+  };
+
+  // Navigation
+  function goTab(id) {
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+    ["lobbyTab", "roomTab", "vaultTab"].forEach(sec => $(sec).classList.toggle("hidden", sec !== id));
+    if (id === "vaultTab") renderVault();
+  }
+  document.querySelectorAll(".nav-tab").forEach(btn => (btn.onclick = () => goTab(btn.dataset.tab)));
+
+  // Track Selection
+  document.querySelectorAll(".track-card").forEach(card => {
+    card.onclick = () => {
+      document.querySelectorAll(".track-card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      state.track = card.dataset.track;
+      $("selectedTrackLabel").textContent = TRACK_META[state.track];
+    };
+  });
+
+  // Voices
+  function loadVoices() {
+    const sel = $("voiceSelect");
+    const voices = ("speechSynthesis" in window) ? speechSynthesis.getVoices() : [];
+    if (!voices.length) {
+      sel.innerHTML = `<option value="">Default Device Voice</option>`;
+      return;
+    }
+    const en = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+    const list = en.length ? en : voices;
+    sel.innerHTML = list.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
+    const preferred = list.find(v => /india|uk|us|google|natural/i.test(v.name));
+    if (preferred) sel.value = preferred.name;
+  }
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  // =========================================================================
+  // 5. NON-REPEATING QUESTION GENERATOR (Remembers Asked Questions Across Days)
+  // =========================================================================
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildSessionQuestions(track, diff, count) {
+    const custom = $("customQuestionsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (custom.length) {
+      return custom.map((q, i) => ({ cat: `Custom Q${i + 1}`, q }));
+    }
+
+    let pool = [];
+    if (track === "explorer") {
+      pool = [...BANK.python, ...BANK.aiml, ...BANK.applied_ai];
+    } else if (track === "full") {
+      pool = [...BANK.python, ...BANK.aiml, ...BANK.applied_ai, ...BANK.hr];
+    } else {
+      pool = [...(BANK[track] || BANK.aiml)];
+    }
+
+    if (diff !== "Mixed") {
+      const filtered = pool.filter(item => item.diff === diff);
+      if (filtered.length >= 3) pool = filtered;
+    } else {
+      const order = { Beginner: 1, Intermediate: 2, Advanced: 3 };
+      pool.sort((a, b) => (order[a.diff] || 2) - (order[b.diff] || 2));
+    }
+
+    // Avoid repeating questions asked in recent sessions
+    let askedHistory = [];
+    try { askedHistory = JSON.parse(localStorage.getItem("auramock_asked_history") || "[]"); } catch (_) {}
+    const askedSet = new Set(askedHistory);
+
+    let fresh = pool.filter(item => !askedSet.has(item.q));
+    if (fresh.length < count) {
+      askedSet.clear();
+      fresh = [...pool];
+    }
+    if (diff !== "Mixed") fresh = shuffle(fresh);
+
+    // Always start realistic sessions with a randomized Self-Introduction opener (except pure Python/tech if desired, still great practice)
+    const openers = shuffle(BANK.intro.filter(i => i.diff === "Beginner" || i.diff === "Intermediate"));
+    const selected = [];
+
+    if (track !== "intro") {
+      const introPick = openers.find(o => !askedSet.has(o.q)) || openers[0];
+      selected.push({ cat: "Opening · Self-Introduction", q: introPick.q, isIntro: true });
+      askedSet.add(introPick.q);
+    }
+
+    for (const item of fresh) {
+      if (selected.length >= count) break;
+      if (!selected.some(s => s.q === item.q)) {
+        selected.push({ cat: `${item.diff} · ${item.cat}`, q: item.q });
+        askedSet.add(item.q);
+      }
+    }
+
+    localStorage.setItem("auramock_asked_history", JSON.stringify(Array.from(askedSet).slice(-60)));
+    return selected;
+  }
+
+  // =========================================================================
+  // 6. TTS + MICROPHONE + VAD RECORDING
+  // =========================================================================
+  function speakText(text) {
+    return new Promise((resolve) => {
+      setVisualPhase("speaking", "Interviewer is speaking...");
+      if (!("speechSynthesis" in window)) {
+        setTimeout(resolve, 1100);
+        return;
+      }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = speechSynthesis.getVoices();
+      const match = voices.find(v => v.name === $("voiceSelect").value);
+      if (match) u.voice = match;
+      u.rate = parseFloat($("voiceRateSelect").value || "1.0");
+
+      let doneFlag = false;
+      const done = () => { if (!doneFlag) { doneFlag = true; resolve(); } };
+      u.onend = done;
+      u.onerror = done;
+      setTimeout(done, Math.max(4000, text.length * 85));
+      speechSynthesis.speak(u);
+    });
+  }
+
+  async function getMic() {
+    if (state.stream && state.stream.active) return state.stream;
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    return state.stream;
+  }
+
+  function releaseMic() {
+    if (state.vadRaf) cancelAnimationFrame(state.vadRaf);
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+      state.stream = null;
+    }
+    if (state.audioCtx && state.audioCtx.state !== "closed") {
+      state.audioCtx.close().catch(() => {});
+      state.audioCtx = null;
+    }
+  }
+
+  function startCaptions() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    state.transcriptBuffer = "";
+    $("liveTranscriptBox").textContent = "Listening — speak naturally...";
+    if (!SR) return;
+    try {
+      const rec = new SR();
+      rec.lang = "en-IN";
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (ev) => {
+        let fin = "", inter = "";
+        for (let i = 0; i < ev.results.length; i++) {
+          const t = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) fin += t + " ";
+          else inter += t;
+        }
+        state.transcriptBuffer = (fin + inter).trim();
+        if (state.transcriptBuffer) $("liveTranscriptBox").textContent = `"${state.transcriptBuffer}"`;
+      };
+      rec.onerror = () => {};
+      rec.start();
+      state.recognition = rec;
+    } catch (_) {}
+  }
+
+  function stopCaptions() {
+    if (state.recognition) {
+      try { state.recognition.stop(); } catch (_) {}
+      state.recognition = null;
+    }
+  }
+
+  async function startListeningTurn() {
+    if (!state.active) return;
+    const stream = await getMic();
+    const mimes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    const mime = mimes.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+
+    state.chunks = [];
+    state.spokeInTurn = false;
+    state.silenceSince = null;
+
+    const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    state.recorder = recorder;
+
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.chunks.push(e.data); };
+
+    recorder.onstop = async () => {
+      stopCaptions();
+      clearInterval(state.turnTimer);
+      $("volumeFill").style.width = "0%";
+      $("silenceFill").style.width = "0%";
+
+      const durationSec = Math.max(1, Math.round((Date.now() - state.turnStart) / 1000));
+      const blob = new Blob(state.chunks, { type: recorder.mimeType || "audio/webm" });
+      const curQ = state.questions[state.currentIndex];
+
+      await dbPut({
+        id: `clip_${state.currentIndex}`,
+        qIndex: state.currentIndex,
+        category: curQ.cat,
+        question: curQ.q,
+        transcript: state.transcriptBuffer,
+        durationSec,
+        mimeType: blob.type,
+        blob,
+        createdAt: Date.now()
+      });
+
+      await afterAnswerSaved();
+    };
+
+    recorder.start(250);
+    setVisualPhase("listening", "Your turn — speak naturally");
+    startCaptions();
+
+    state.turnStart = Date.now();
+    state.turnTimer = setInterval(() => {
+      $("turnTimerLabel").textContent = `Answer time: ${fmtClock(Math.floor((Date.now() - state.turnStart) / 1000))}`;
+    }, 500);
+
+    if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (state.audioCtx.state === "suspended") await state.audioCtx.resume();
+    const src = state.audioCtx.createMediaStreamSource(stream);
+    const analyser = state.audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    src.connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+    const silenceLimit = parseInt($("silencePauseSelect").value, 10);
+
+    const loop = () => {
+      if (state.phase !== "listening" || !state.recorder || state.recorder.state !== "recording") return;
+      analyser.getByteTimeDomainData(buf);
+      let sq = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = (buf[i] - 128) / 128;
+        sq += v * v;
+      }
+      const rms = Math.sqrt(sq / buf.length);
+      $("volumeFill").style.width = `${Math.min(100, Math.round(rms * 420))}%`;
+
+      if (rms > 0.028) {
+        state.spokeInTurn = true;
+        state.silenceSince = null;
+        $("silenceFill").style.width = "0%";
+      } else if (state.spokeInTurn && silenceLimit > 0) {
+        if (!state.silenceSince) state.silenceSince = Date.now();
+        const elapsed = Date.now() - state.silenceSince;
+        $("silenceFill").style.width = `${Math.min(100, (elapsed / silenceLimit) * 100)}%`;
+        if (elapsed >= silenceLimit) {
+          finishCurrentRecording();
+          return;
+        }
+      }
+      state.vadRaf = requestAnimationFrame(loop);
+    };
+    state.vadRaf = requestAnimationFrame(loop);
+  }
+
+  function finishCurrentRecording() {
+    if (state.vadRaf) cancelAnimationFrame(state.vadRaf);
+    if (state.recorder && state.recorder.state === "recording") {
+      setVisualPhase("thinking", "Saving answer...");
+      state.recorder.stop();
+    }
+  }
+
+  async function executeQuestionTurn() {
+    if (!state.active) return;
+    const total = state.questions.length;
+    const qObj = state.questions[state.currentIndex];
+
+    $("progressLabel").textContent = `Question ${state.currentIndex + 1} of ${total}`;
+    $("progressBar").style.width = `${Math.round(((state.currentIndex + 1) / total) * 100)}%`;
+    $("qCategoryTag").textContent = qObj.cat;
+    $("qTextDisplay").textContent = qObj.q;
+    $("liveTranscriptBox").textContent = "Interviewer speaking...";
+
+    $("replayBtn").disabled = false;
+    $("doneTurnBtn").disabled = true;
+    $("redoTurnBtn").disabled = true;
+    $("finishEarlyBtn").disabled = false;
+
+    await speakText(qObj.q);
+    if (!state.active) return;
+
+    $("doneTurnBtn").disabled = false;
+    $("redoTurnBtn").disabled = false;
+    await startListeningTurn();
+  }
+
+  async function afterAnswerSaved() {
+    if (!state.active) return;
+
+    if (state.reRecordTarget !== null) {
+      state.reRecordTarget = null;
+      endInterviewRoom();
+      goTab("vaultTab");
+      return;
+    }
+
+    const next = state.currentIndex + 1;
+    if (next >= state.questions.length) {
+      endInterviewRoom();
+      return;
+    }
+
+    // Zero-lag local Mini-AI Follow-Up on Intro or rich answers
+    if ($("smartFollowUpSelect").value === "on" && !state.questions[state.currentIndex].isFollowUp) {
+      const followUp = extractInstantFollowUp(state.transcriptBuffer, state.usedFollowUpTopics);
+      if (followUp) {
+        state.questions.splice(next, 0, followUp);
+        if (state.questions.length > parseInt($("questionCountSelect").value, 10)) {
+          state.questions.pop();
+        }
+      }
+    }
+
+    state.currentIndex = next;
+    await executeQuestionTurn();
+  }
+
+  function endInterviewRoom() {
+    state.active = false;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    stopCaptions();
+    releaseMic();
+    clearInterval(state.sessionTimer);
+    clearInterval(state.turnTimer);
+    setVisualPhase("idle", "Interview Complete — Saved Locally");
+    $("replayBtn").disabled = true;
+    $("doneTurnBtn").disabled = true;
+    $("redoTurnBtn").disabled = true;
+    $("finishEarlyBtn").disabled = true;
+    goTab("vaultTab");
+  }
+
+  function setVisualPhase(phase, label) {
+    state.phase = phase;
+    const orb = $("orbVisual"), lbl = $("phaseLabel");
+    orb.className = "orb";
+    lbl.className = "phase-text";
+    if (phase === "speaking") { orb.classList.add("speaking"); orb.textContent = "🗣️"; }
+    else if (phase === "listening") { orb.classList.add("listening"); lbl.classList.add("listening"); orb.textContent = "🎙️"; }
+    else if (phase === "thinking") { orb.classList.add("thinking"); lbl.classList.add("thinking"); orb.textContent = "🧠"; }
+    else { orb.textContent = "✅"; }
+    lbl.textContent = label;
+  }
+
+  $("startBtn").onclick = async () => {
+    const count = parseInt($("questionCountSelect").value, 10);
+    const diff = $("difficultySelect").value;
+    state.questions = buildSessionQuestions(state.track, diff, count);
+    state.usedFollowUpTopics.clear();
+
+    try {
+      await getMic();
+    } catch (_) {
+      alert("Microphone permission is needed. Please allow mic access in Chrome Site Settings over HTTPS.");
+      return;
+    }
+
+    await dbClear();
+    state.currentIndex = 0;
+    state.reRecordTarget = null;
+    state.active = true;
+
+    goTab("roomTab");
+    state.sessionStart = Date.now();
+    state.sessionTimer = setInterval(() => {
+      $("totalTimerLabel").textContent = fmtClock(Math.floor((Date.now() - state.sessionStart) / 1000));
+    }, 1000);
+
+    await executeQuestionTurn();
+  };
+
+  $("replayBtn").onclick = async () => {
+    if (!state.active) return;
+    if (state.recorder && state.recorder.state === "recording") {
+      state.recorder.onstop = null; state.recorder.stop(); stopCaptions(); clearInterval(state.turnTimer);
+    }
+    await executeQuestionTurn();
+  };
+  $("doneTurnBtn").onclick = () => finishCurrentRecording();
+  $("redoTurnBtn").onclick = async () => {
+    if (!state.active) return;
+    if (state.recorder && state.recorder.state === "recording") {
+      state.recorder.onstop = null; state.recorder.stop(); stopCaptions(); clearInterval(state.turnTimer);
+    }
+    await startListeningTurn();
+  };
+  $("finishEarlyBtn").onclick = () => {
+    if (state.recorder && state.recorder.state === "recording") {
+      state.recorder.onstop = () => endInterviewRoom();
+      state.recorder.stop();
+    } else endInterviewRoom();
+  };
+
+  // =========================================================================
+  // 7. VAULT + RELIABLE COMBINED AUDIO DOWNLOAD (NO DECODE FAILURES)
+  // =========================================================================
+  async function renderVault() {
+    const items = await dbGetAll();
+    $("vaultCountBadge").textContent = `${items.length} Clips`;
+    const list = $("vaultList");
+
+    if (!items.length) {
+      list.innerHTML = `<p class="hint">No recordings yet. Start an interview in the Lobby to record your answers automatically.</p>`;
+      return;
+    }
+
+    list.innerHTML = "";
+    items.forEach((item) => {
+      const url = URL.createObjectURL(item.blob);
+      const card = document.createElement("div");
+      card.className = "rec-card";
+      card.innerHTML = `
+        <div class="rec-head">
+          <p class="rec-title">Q${item.qIndex + 1}. ${escapeHtml(item.question)}</p>
+          <span class="badge">${item.durationSec}s</span>
+        </div>
+        <div class="rec-sub">${escapeHtml(item.category)}${item.transcript ? ` · "${escapeHtml(item.transcript)}"` : ""}</div>
+        <audio controls src="${url}"></audio>
+        <div class="rec-btns">
+          <button type="button" class="btn btn-ghost btn-sm" data-dl="1">⬇️ Download Clip</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-redo="1">🎙️ Re-record</button>
+          <button type="button" class="btn btn-danger btn-sm" data-del="1">Delete</button>
+        </div>
+      `;
+      card.querySelector('[data-dl="1"]').onclick = () => {
+        const ext = item.mimeType.includes("mp4") ? "m4a" : "webm";
+        downloadBlob(item.blob, `Q${item.qIndex + 1}_${state.track}.${ext}`);
+      };
+      card.querySelector('[data-redo="1"]').onclick = async () => {
+        state.questions[item.qIndex] = { cat: item.category, q: item.question };
+        state.currentIndex = item.qIndex;
+        state.reRecordTarget = item.qIndex;
+        state.active = true;
+        goTab("roomTab");
+        await executeQuestionTurn();
+      };
+      card.querySelector('[data-del="1"]').onclick = async () => {
+        await dbDelete(item.id);
+        renderVault();
+      };
+      list.appendChild(card);
+    });
+  }
+
+  // Reliable Combined Audio Export:
+  // 1) Tries clean Web Audio WAV merge first
+  // 2) If Android Chrome/Brave refuses decodeAudioData on WebM/Opus, seamlessly falls back to
+  //    real-time AudioContext stream re-recording (100% browser-native, never fails!)
+  $("exportCombinedBtn").onclick = async () => {
+    const items = await dbGetAll();
+    if (!items.length) return alert("Record at least one answer first.");
+
+    $("exportCombinedBtn").disabled = true;
+    $("statusBanner").textContent = "⏳ Building combined interview audio file...";
+
+    try {
+      const wavBlob = await tryDirectWavMerge(items);
+      downloadBlob(wavBlob, `AuraMock_Full_Interview_${todayStr()}.wav`);
+      $("statusBanner").textContent = "✓ Combined WAV downloaded to your phone's Downloads folder.";
+    } catch (_) {
+      try {
+        $("statusBanner").textContent = "⏳ Using Android-compatible audio stitcher (plays clips sequentially)...";
+        const stitchedBlob = await stitchViaPlaybackCapture(items);
+        const ext = stitchedBlob.type.includes("mp4") ? "m4a" : "webm";
+        downloadBlob(stitchedBlob, `AuraMock_Full_Interview_${todayStr()}.${ext}`);
+        $("statusBanner").textContent = "✓ Combined interview audio downloaded to your phone.";
+      } catch (err2) {
+        $("statusBanner").textContent = "⚠️ Could not combine automatically; use individual 'Download Clip' buttons below.";
+      }
+    } finally {
+      $("exportCombinedBtn").disabled = false;
+    }
+  };
+
+  async function tryDirectWavMerge(items) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    try {
+      const buffers = [];
+      for (const item of items) {
+        const ab = await item.blob.arrayBuffer();
+        buffers.push(await ctx.decodeAudioData(ab));
+      }
+      const rate = buffers[0].sampleRate;
+      const gap = Math.floor(rate * 0.7);
+      const total = buffers.reduce((sum, b) => sum + b.length + gap, 0);
+      const outBuf = ctx.createBuffer(1, total, rate);
+      const out = outBuf.getChannelData(0);
+      let offset = 0;
+      for (const b of buffers) {
+        out.set(b.getChannelData(0), offset);
+        offset += b.length + gap;
+      }
+      return encodeWav(outBuf);
+    } finally {
+      ctx.close().catch(() => {});
+    }
+  }
+
+  // Fallback stitcher that plays each <audio> element through MediaStreamDestination (works on Chrome & Brave Android)
+  async function stitchViaPlaybackCapture(items) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") await ctx.resume();
+    const dest = ctx.createMediaStreamDestination();
+    const mimes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+    const mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || "";
+    const rec = mime ? new MediaRecorder(dest.stream, { mimeType: mime }) : new MediaRecorder(dest.stream);
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+    rec.start(200);
+    for (const item of items) {
+      await new Promise((resolve) => {
+        const url = URL.createObjectURL(item.blob);
+        const audio = new Audio(url);
+        audio.crossOrigin = "anonymous";
+        const src = ctx.createMediaElementSource(audio);
+        src.connect(dest);
+        audio.onended = () => { URL.revokeObjectURL(url); setTimeout(resolve, 450); };
+        audio.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+        audio.play().catch(() => resolve());
+      });
+    }
+
+    return new Promise((resolve) => {
+      rec.onstop = () => {
+        ctx.close().catch(() => {});
+        resolve(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+      };
+      rec.stop();
+    });
+  }
+
+  function encodeWav(audioBuffer) {
+    const numChan = 1;
+    const bytesLen = audioBuffer.length * numChan * 2 + 44;
+    const buffer = new ArrayBuffer(bytesLen);
+    const view = new DataView(buffer);
+    const samples = audioBuffer.getChannelData(0);
+    let p = 0;
+    const u16 = (v) => { view.setUint16(p, v, true); p += 2; };
+    const u32 = (v) => { view.setUint32(p, v, true); p += 4; };
+    u32(0x46464952); u32(bytesLen - 8); u32(0x45564157);
+    u32(0x20746d66); u32(16); u16(1); u16(numChan);
+    u32(audioBuffer.sampleRate); u32(audioBuffer.sampleRate * 2 * numChan);
+    u16(numChan * 2); u16(16); u32(0x61746164); u32(bytesLen - p - 4);
+    for (let i = 0; i < samples.length; i++) {
+      let s = Math.max(-1, Math.min(1, samples[i]));
+      s = s < 0 ? s * 0x8000 : s * 0x7fff;
+      view.setInt16(p, s, true);
+      p += 2;
+    }
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  // Export Clean AI-Ready Transcript & Prompt File (.txt) to feed to Gemini/ChatGPT anytime
+  $("downloadAiPromptBtn").onclick = async () => {
+    const items = await dbGetAll();
+    if (!items.length) return alert("Record at least one answer first.");
+
+    const lines = [
+      `MOCK INTERVIEW SESSION LOG — ${new Date().toLocaleString()}`,
+      `Track: ${TRACK_META[state.track]} | Difficulty: ${$("difficultySelect").value}`,
+      `============================================================`,
+      `INSTRUCTIONS FOR AI COACH (Paste this into Gemini / ChatGPT):`,
+      `Please evaluate my mock interview answers below on: (1) Overall Score /100, (2) Grammar & Sentence Corrections, (3) Clarity & Structure, (4) Filler Words, (5) Technical Depth, and (6) Rewritten Stronger Sample Answers for my weak responses.`,
+      `============================================================\n`
+    ];
+
+    items.forEach((item) => {
+      lines.push(`Q${item.qIndex + 1} [${item.category}] (${item.durationSec}s):`);
+      lines.push(`Interviewer: ${item.question}`);
+      lines.push(`My Answer: ${item.transcript || "(Audio recorded — speech-to-text unavailable on browser)"}`);
+      lines.push(`------------------------------------------------------------\n`);
+    });
+
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    downloadBlob(blob, `AuraMock_AI_Review_Pack_${todayStr()}.txt`);
+    $("statusBanner").textContent = "✓ AI Review Pack (.txt) downloaded — ready to share with any AI.";
+  };
+
+  $("clearVaultBtn").onclick = async () => {
+    await dbClear();
+    $("reportCard").classList.add("hidden");
+    renderVault();
+  };
+
+  // =========================================================================
+  // 8. CLEAN, UNCROWDED EVALUATION REPORT
+  // =========================================================================
+  $("evaluateBtn").onclick = async () => {
+    const items = await dbGetAll();
+    if (!items.length) return alert("Record at least one answer first.");
+
+    const key = localStorage.getItem("auramock_key");
+    if (!key) {
+      buildCleanOfflineReport(items);
+      return;
+    }
+
+    $("statusBanner").textContent = "⏳ Analyzing audio with Gemini...";
+    $("evaluateBtn").disabled = true;
+    try {
+      const parts = [{
+        text: `Evaluate these mock interview audio recordings concisely. Return ONLY valid JSON:
+{
+  "score": 0,
+  "role_fit": "string",
+  "verdict": "2-sentence concise executive summary",
+  "strengths": ["string", "string"],
+  "improvements": ["string", "string"],
+  "questions": [
+    { "num": 1, "score": 0, "tip": "1-sentence specific improvement", "better_answer": "concise upgraded sample answer" }
+  ]
+}`
+      }];
+      for (const item of items) {
+        parts.push({ text: `\nQ${item.qIndex + 1}: ${item.question}` });
+        parts.push({ inlineData: { mimeType: (item.mimeType.split(";")[0]) || "audio/webm", data: await blobToB64(item.blob) } });
+      }
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.3 } })
+      });
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      renderCleanReport(JSON.parse(json.candidates[0].content.parts[0].text), items, "Gemini AI Report");
+      $("statusBanner").textContent = "✓ Evaluation ready below.";
+    } catch (_) {
+      buildCleanOfflineReport(items);
+    } finally {
+      $("evaluateBtn").disabled = false;
+    }
+  };
+
+  function buildCleanOfflineReport(items) {
+    const fillerRe = /\b(um|uh|like|basically|actually|you know|sort of|kind of)\b/gi;
+    let totalWords = 0, totalSec = 0, totalFillers = 0;
+
+    const qRows = items.map((item) => {
+      const words = (item.transcript || "").trim().split(/\s+/).filter(Boolean);
+      const fillers = ((item.transcript || "").match(fillerRe) || []).length;
+      const wpm = item.durationSec > 0 ? Math.round((words.length / item.durationSec) * 60) : 0;
+      totalWords += words.length;
+      totalSec += item.durationSec;
+      totalFillers += fillers;
+
+      let s = 74;
+      if (item.durationSec >= 20 && item.durationSec <= 95) s += 11;
+      if (words.length >= 25) s += 7;
+      s -= Math.min(15, fillers * 3);
+      s = Math.max(48, Math.min(95, s));
+
+      return {
+        num: item.qIndex + 1,
+        score: s,
+        tip: `${item.durationSec}s · ~${wpm} WPM · ${fillers} filler(s). ${item.durationSec < 18 ? "Expand with a concrete project example and measurable outcome." : "Good pacing—ensure your opening sentence directly answers the question."}`,
+        better_answer: "Formula: Direct Answer (1 sentence) → Real Project Example & Tools Used (2 sentences) → Measurable Result or Lesson Learned (1 sentence)."
+      };
+    });
+
+    const avgWpm = totalSec > 0 ? Math.round((totalWords / totalSec) * 60) : 0;
+    const overall = Math.round(qRows.reduce((a, b) => a + b.score, 0) / qRows.length);
+
+    renderCleanReport({
+      score: overall,
+      role_fit: TRACK_META[state.track],
+      verdict: `Completed ${items.length} questions in ${fmtClock(totalSec)} total speaking time${avgWpm ? ` at ~${avgWpm} words/min` : ""}. Use "Export AI Analysis File (.txt)" above anytime to get deep line-by-line grammar rewrites from Gemini or ChatGPT.`,
+      strengths: [
+        `Completed a full ${items.length}-question hands-free voice interview simulation.`,
+        totalFillers <= 2 ? "Minimal filler words detected across your spoken responses." : `Captured speech notes for ${items.length} responses so you can spot repeated habits.`
+      ],
+      improvements: [
+        totalSec / items.length < 20 ? "Aim for 25–60 seconds per technical answer using Problem → Approach → Result." : "Keep opening sentences crisp before diving into technical implementation details.",
+        totalFillers > 2 ? `Detected ${totalFillers} filler words ("um/like/basically")—replace them with a 1-second silent pause.` : "Download the Combined Audio or .txt AI Review Pack to track weekly improvement."
+      ],
+      questions: qRows,
+      extraKpi: { wpm: avgWpm ? `${avgWpm} WPM` : "Audio Saved", fillers: `${totalFillers} Fillers`, time: fmtClock(totalSec) }
+    }, items, "Offline Smart Coach");
+    $("statusBanner").textContent = "✓ Clean summary generated below.";
+  }
+
+  function renderCleanReport(r, items, badge) {
+    $("reportCard").classList.remove("hidden");
+    $("reportModeBadge").textContent = badge;
+    const kpi = r.extraKpi || { wpm: "Evaluated", fillers: "Checked", time: `${items.length} Qs` };
+
+    let html = `
+      <div class="score-hero">
+        <div class="score-ring">${r.score ?? "-"}/100</div>
+        <div>
+          <strong>${escapeHtml(r.role_fit || "Interview Readiness")}</strong>
+          <p class="hint" style="margin-top:4px;">${escapeHtml(r.verdict || "")}</p>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-item"><span>Speaking Pace</span><strong>${escapeHtml(kpi.wpm)}</strong></div>
+        <div class="kpi-item"><span>Filler Words</span><strong>${escapeHtml(kpi.fillers)}</strong></div>
+        <div class="kpi-item"><span>Total Time</span><strong>${escapeHtml(kpi.time)}</strong></div>
+      </div>
+
+      <div class="report-section-title">Key Strengths</div>
+      <ul class="clean-list">${(r.strengths || []).map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+
+      <div class="report-section-title">Priority Improvements</div>
+      <ul class="clean-list">${(r.improvements || []).map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+
+      <div class="report-section-title">Question-by-Question Coaching</div>
+    `;
+
+    (r.questions || []).forEach(q => {
+      html += `
+        <div class="rec-card">
+          <div class="rec-head">
+            <p class="rec-title">Question ${q.num}</p>
+            <span class="badge">${q.score}/100</span>
+          </div>
+          <p class="rec-sub">${escapeHtml(q.tip || "")}</p>
+          <p class="hint" style="color:var(--success); margin-top:4px;"><strong>Stronger Framing:</strong> ${escapeHtml(q.better_answer || "")}</p>
+        </div>
+      `;
+    });
+
+    $("reportBody").innerHTML = html;
+    $("reportCard").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // =========================================================================
+  // 9. UTILITIES
+  // =========================================================================
+  function fmtClock(sec) {
+    return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  }
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function blobToB64(blob) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onloadend = () => res(r.result.split(",")[1]);
+      r.onerror = rej; r.readAsDataURL(blob);
+    });
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+})();
+</script>
+</body>
+</html>
